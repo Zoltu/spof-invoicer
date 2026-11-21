@@ -2837,6 +2837,19 @@ test("the manual mark-paid dialog rejects a malformed hash and does not call onP
 	}
 });
 
+test("the mark-paid dialog states the recorded day year, month, day", () => {
+	// The recorded day is a rendered date surface of its own, so the assertion reads the text the dialog built rather than calling the formatter: a formatter that put the day before the month would still satisfy an assertion that asked it.
+	const fake = installInteractiveDocument();
+	try {
+		const dialog = createMarkPaidDialog(invoiceFor(), "2026-10-03", { onPaid: () => {} });
+		const recorded = findAll(dialog.element, (node) => hasClass(node, "field-hint") && textOf(node).startsWith("Recorded "))[0];
+		assert.ok(recorded, "the dialog states the day the payment is recorded against");
+		assert.equal(textOf(recorded), "Recorded 2026-10-03.", "year, month, day, as every other date in the app and the exported PDF reads");
+	} finally {
+		fake.restore();
+	}
+});
+
 test("the mark-paid dialog, its heading, its confirm control, and the control that opens it carry four distinct names", () => {
 	// A dialog announced with the sentence on the control behind it, and again by its heading and its confirm button, gives a screen reader four announcements it cannot tell apart, so the trigger's sentence is the one place it appears.
 	const fake = installInteractiveDocument();
