@@ -41,8 +41,6 @@ import { stripDisplayCharacters } from "../util/text.js";
 import { MAX_PAYOUT_ADDRESS_LENGTH, type PayoutAddress } from "../wallet/payout-address.js";
 import { networkLabel } from "./network-labels.js";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
-
 /** How prominently the status reads, so a stylesheet or PDF can color it without parsing the label. */
 export type InvoiceStatusTone = "open" | "due" | "overdue" | "paid";
 
@@ -73,17 +71,17 @@ export const STATUS_TONE_PALETTE: Readonly<Record<InvoiceStatusTone, StatusToneP
 });
 
 /**
- * Render a `YYYY-MM-DD` date as a deterministic human date, e.g. `3 Oct 2026`.
+ * Render a stored `YYYY-MM-DD` date as the document states it: the same year-month-day spelling, e.g. `2026-10-03`.
  *
- * Deliberately table-based rather than `Intl`/`toLocaleDateString`, so the output is identical in every browser and locale and can be asserted exactly.
- * A value that is not a date is returned unchanged, which the model's validation makes unreachable but keeps the helper total.
+ * A date is shown in the one order the form's own fields and the stored value use, so no surface puts the day before the month and a reader never has to guess which number is which.
+ * The spelling is deliberately not `Intl`/`toLocaleDateString`, whose field order follows the browser's locale, so the output is identical everywhere and can be asserted exactly.
+ * A value that is not a well-formed `YYYY-MM-DD` date is returned unchanged, which the model's validation makes unreachable but keeps the helper total.
  */
 export function formatInvoiceDate(iso: string): string {
 	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
 	if (match === null) return iso;
-	const month = MONTHS[Number(match[2]) - 1];
-	if (month === undefined) return iso;
-	return `${Number(match[3])} ${month} ${match[1]}`;
+	const [, year, month, day] = match;
+	return `${year}-${month}-${day}`;
 }
 
 /**

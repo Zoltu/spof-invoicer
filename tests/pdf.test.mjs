@@ -248,9 +248,9 @@ test("the layout carries every figure the on-screen document shows", () => {
 		"BILL TO",
 		"Client Co",
 		"ISSUED",
-		"3 Oct 2026",
+		"2026-10-03",
 		"DUE",
-		"2 Nov 2026",
+		"2026-11-02",
 		"DESCRIPTION",
 		"Design work",
 		"Subtotal",
@@ -296,7 +296,7 @@ test("a paid invoice draws the record's figures in place of the payment details"
 	const pages = buildInvoicePages(view, METRICS);
 	assert.equal(pages.length, 1);
 	const text = textOps(pages[0]).join("\n");
-	for (const fragment of ["PAID", "PAYMENT DETAILS", "TRANSACTION HASH", hash, "RECORDED", "3 Oct 2026"]) {
+	for (const fragment of ["PAID", "PAYMENT DETAILS", "TRANSACTION HASH", hash, "RECORDED", "2026-10-03"]) {
 		assert.ok(text.includes(fragment), "the paid layout is missing " + JSON.stringify(fragment));
 	}
 	// The "unverified" guard below forbids the page-only note in the export, as decision 3 requires.
@@ -317,7 +317,7 @@ test("a paid invoice whose due date has passed draws the paid badge and never th
 	const text = textOps(buildInvoicePages(view, METRICS)[0]).join("\n");
 	assert.ok(text.includes("PAID"), "the export draws the record's badge");
 	assert.equal(text.includes("OVERDUE"), false, "and never the overdue one");
-	assert.ok(text.includes("30 Sep 2026"), "while the due date the invoice carries still draws");
+	assert.ok(text.includes("2026-09-30"), "while the due date the invoice carries still draws");
 });
 
 test("a paid invoice's record moves whole onto its own page when the invoice fills one", () => {

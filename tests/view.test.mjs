@@ -111,8 +111,8 @@ test("the invoice view renders an official document with id, dates, parties, and
 		const text = textOf(view);
 		for (const fragment of [
 			"INV-7",
-			"3 Oct 2026",
-			"2 Nov 2026",
+			"2026-10-03",
+			"2026-11-02",
 			"Studio Example",
 			"billing@example.com",
 			"Client Co",
@@ -305,8 +305,8 @@ test("the presentation module derives the shared view model both renderers consu
 	assert.equal(model.total, "357 USDC");
 	assert.deepEqual(model.from.email, ["billing@example.com"], "the party's contact info is exposed as the lines the party block draws, one per line");
 	assert.deepEqual(model.dates, [
-		{ label: "Issued", value: "3 Oct 2026" },
-		{ label: "Due", value: "2 Nov 2026" },
+		{ label: "Issued", value: "2026-10-03" },
+		{ label: "Due", value: "2026-11-02" },
 	]);
 	assert.equal(model.lines[0].amount, "300 USDC");
 	assert.deepEqual(model.notes, ["Thanks for your business.", "Payment due within 30 days."]);
@@ -366,10 +366,10 @@ test("the network names have one import path: the leaf that loads neither the li
 	}
 });
 
-test("formatInvoiceDate renders a deterministic human date and invoiceStatus classifies it", () => {
-	assert.equal(formatInvoiceDate("2026-10-03"), "3 Oct 2026");
-	assert.equal(formatInvoiceDate("2026-01-09"), "9 Jan 2026");
-	assert.equal(formatInvoiceDate("not a date"), "not a date");
+test("formatInvoiceDate states a date year, month, day and invoiceStatus classifies it", () => {
+	assert.equal(formatInvoiceDate("2026-10-03"), "2026-10-03", "a date is shown year, month, day, in the order the form's fields and the stored value use");
+	assert.equal(formatInvoiceDate("2026-01-09"), "2026-01-09", "so no surface puts the day before the month");
+	assert.equal(formatInvoiceDate("not a date"), "not a date", "a value that is not a date is returned unchanged");
 
 	assert.deepEqual(invoiceStatus(invoiceFor(), "2026-10-03"), { label: "Open", tone: "open" });
 	assert.deepEqual(invoiceStatus(invoiceFor({ due: "2026-11-02" }), "2026-10-03"), {
@@ -402,8 +402,8 @@ test("a paid invoice is never overdue, whatever its due date says", () => {
 		assert.deepEqual(
 			model.dates,
 			[
-				{ label: "Issued", value: "1 Sep 2026" },
-				{ label: "Due", value: "30 Sep 2026" },
+				{ label: "Issued", value: "2026-09-01" },
+				{ label: "Due", value: "2026-09-30" },
 			],
 			"the dates block keeps the due date the record does not hide",
 		);
